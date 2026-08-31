@@ -33,7 +33,6 @@ final class LaunchGridViewModel: ObservableObject {
     @Published private(set) var lastUsedDisplayID: UInt32?
     @Published private(set) var hideNames: Bool
     @Published private(set) var showHiddenAppsInSearch: Bool
-    @Published private(set) var showDockIcon: Bool
     @Published private(set) var showMenuBarIcon: Bool
     @Published private(set) var hideSystemDock: Bool
     @Published private(set) var returnToFirstPageOnOpen: Bool
@@ -83,7 +82,6 @@ final class LaunchGridViewModel: ObservableObject {
         self.lastUsedDisplayID = loadedState.lastUsedDisplayID
         self.hideNames = loadedState.hideNames
         self.showHiddenAppsInSearch = loadedState.showHiddenAppsInSearch
-        self.showDockIcon = loadedState.showDockIcon
         self.showMenuBarIcon = loadedState.showMenuBarIcon
         self.hideSystemDock = loadedState.hideSystemDock
         self.returnToFirstPageOnOpen = loadedState.returnToFirstPageOnOpen
@@ -679,6 +677,7 @@ final class LaunchGridViewModel: ObservableObject {
     func setHotCornerEnabled(_ value: Bool) {
         hotCornerEnabled = value
         state.hotCornerEnabled = value
+        ensureVisibleEntryPoint()
         updateHotCornerMonitor()
         saveSettings()
     }
@@ -693,6 +692,7 @@ final class LaunchGridViewModel: ObservableObject {
     func setHotCornerCloseEnabled(_ value: Bool) {
         hotCornerCloseEnabled = value
         state.hotCornerCloseEnabled = value
+        ensureVisibleEntryPoint()
         updateHotCornerMonitor()
         saveSettings()
     }
@@ -748,18 +748,10 @@ final class LaunchGridViewModel: ObservableObject {
         saveSettings()
     }
 
-    func setShowDockIcon(_ value: Bool) {
-        showDockIcon = value
-        state.showDockIcon = value
-        ensureVisibleEntryPoint(preferMenuBar: true)
-        saveSettings()
-        systemIntegrationDidChange?()
-    }
-
     func setShowMenuBarIcon(_ value: Bool) {
         showMenuBarIcon = value
         state.showMenuBarIcon = value
-        ensureVisibleEntryPoint(preferMenuBar: false)
+        ensureVisibleEntryPoint()
         saveSettings()
         systemIntegrationDidChange?()
     }
@@ -780,6 +772,7 @@ final class LaunchGridViewModel: ObservableObject {
     func setEnableF4Shortcut(_ value: Bool) {
         enableF4Shortcut = value
         state.enableF4Shortcut = value
+        ensureVisibleEntryPoint()
         saveSettings()
         hotKeysDidChange?()
     }
@@ -787,6 +780,7 @@ final class LaunchGridViewModel: ObservableObject {
     func setEnableCommandOptionSpaceShortcut(_ value: Bool) {
         enableCommandOptionSpaceShortcut = value
         state.enableCommandOptionSpaceShortcut = value
+        ensureVisibleEntryPoint()
         saveSettings()
         hotKeysDidChange?()
     }
@@ -794,6 +788,7 @@ final class LaunchGridViewModel: ObservableObject {
     func setEnableTrackpadGesture(_ value: Bool) {
         enableTrackpadGesture = value
         state.enableTrackpadGesture = value
+        ensureVisibleEntryPoint()
         saveSettings()
         gestureSettingsDidChange?()
     }
@@ -1088,9 +1083,6 @@ final class LaunchGridViewModel: ObservableObject {
         do {
             var importedState = try LaunchGridBackupManager().importBackup(from: url)
             _ = importedState.migrateForCurrentVersion()
-            if !importedState.showDockIcon && !importedState.showMenuBarIcon {
-                importedState.showMenuBarIcon = true
-            }
             state = importedState
             publishSettings(from: importedState)
             apps = applyState(to: apps)
@@ -1209,7 +1201,7 @@ final class LaunchGridViewModel: ObservableObject {
     }
 
     private func saveSettings() {
-        ensureVisibleEntryPoint(preferMenuBar: true)
+        ensureVisibleEntryPoint()
         state.gridColumns = gridColumns
         state.gridRows = gridRows
         state.usesVerticalScroll = usesVerticalScroll
@@ -1230,7 +1222,6 @@ final class LaunchGridViewModel: ObservableObject {
         state.interactionModelVersion = LaunchGridState.currentInteractionModelVersion
         state.hideNames = hideNames
         state.showHiddenAppsInSearch = showHiddenAppsInSearch
-        state.showDockIcon = showDockIcon
         state.showMenuBarIcon = showMenuBarIcon
         state.hideSystemDock = hideSystemDock
         state.returnToFirstPageOnOpen = returnToFirstPageOnOpen
@@ -1250,20 +1241,19 @@ final class LaunchGridViewModel: ObservableObject {
         store.save(state)
     }
 
-    private func ensureVisibleEntryPoint(preferMenuBar: Bool) {
-        guard !showDockIcon && !showMenuBarIcon else {
+    private func ensureVisibleEntryPoint() {
+        guard !showMenuBarIcon
+                && !enableF4Shortcut
+                && !enableCommandOptionSpaceShortcut
+                && !hotCornerEnabled
+                && !hotCornerCloseEnabled
+                && !enableTrackpadGesture else {
             return
         }
 
-        if preferMenuBar {
-            showMenuBarIcon = true
-            state.showMenuBarIcon = true
-            statusMessage = "Menu bar icon kept on so LaunchGrid stays reachable"
-        } else {
-            showDockIcon = true
-            state.showDockIcon = true
-            statusMessage = "Dock icon kept on so LaunchGrid stays reachable"
-        }
+        showMenuBarIcon = true
+        state.showMenuBarIcon = true
+        statusMessage = "Menu bar icon kept on so LaunchGrid stays reachable"
     }
 
     private func clampCurrentPage() {
@@ -1292,7 +1282,6 @@ final class LaunchGridViewModel: ObservableObject {
         lastUsedDisplayID = state.lastUsedDisplayID
         hideNames = state.hideNames
         showHiddenAppsInSearch = state.showHiddenAppsInSearch
-        showDockIcon = state.showDockIcon
         showMenuBarIcon = state.showMenuBarIcon
         hideSystemDock = state.hideSystemDock
         returnToFirstPageOnOpen = state.returnToFirstPageOnOpen

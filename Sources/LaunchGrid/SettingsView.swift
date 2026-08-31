@@ -793,10 +793,6 @@ struct SettingsView: View {
                     viewModel.setShowMenuBarIcon($0)
                 }
 
-                switchRow("Show Dock icon", subtitle: "Show LaunchGrid as a normal Dock application.", value: viewModel.showDockIcon) {
-                    viewModel.setShowDockIcon($0)
-                }
-
                 switchRow("Hide system Dock while active", subtitle: "Temporarily auto-hide the macOS Dock while LaunchGrid is open.", value: viewModel.hideSystemDock) {
                     viewModel.setHideSystemDock($0)
                 }
@@ -822,11 +818,6 @@ struct SettingsView: View {
                     title: "Trackpad",
                     value: viewModel.enableTrackpadGesture ? "Pinch active" : "Disabled",
                     isActive: viewModel.enableTrackpadGesture
-                )
-                integrationStatusRow(
-                    title: "Dock Icon",
-                    value: viewModel.showDockIcon ? "Visible" : "Hidden",
-                    isActive: viewModel.showDockIcon
                 )
             }
 

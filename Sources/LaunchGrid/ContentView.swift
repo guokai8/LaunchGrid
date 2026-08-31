@@ -27,6 +27,8 @@ struct ContentView: View {
                     .padding(.bottom, 16)
             }
 
+            windowDragRegions
+
             if let folder = viewModel.openedFolder {
                 FolderOverlayView(
                     folder: folder,
@@ -93,6 +95,32 @@ struct ContentView: View {
                     endPoint: .center
                 )
             )
+    }
+
+    private var windowDragRegions: some View {
+        GeometryReader { proxy in
+            let protectedToolbarWidth: CGFloat = 590
+            let sideWidth = max(0, (proxy.size.width - protectedToolbarWidth) / 2)
+
+            ZStack(alignment: .top) {
+                WindowDragHandle()
+                    .frame(height: 16)
+                    .frame(maxWidth: .infinity)
+
+                HStack(spacing: 0) {
+                    WindowDragHandle()
+                        .frame(width: sideWidth, height: 76)
+
+                    Spacer(minLength: protectedToolbarWidth)
+
+                    WindowDragHandle()
+                        .frame(width: sideWidth, height: 76)
+                }
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity)
+        .accessibilityHidden(true)
     }
 
     private var launcherWindowBorder: some View {
@@ -264,6 +292,32 @@ struct ContentView: View {
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.12) {
             searchFocused = true
         }
+    }
+}
+
+private struct WindowDragHandle: NSViewRepresentable {
+    func makeNSView(context: Context) -> WindowDragHandleView {
+        WindowDragHandleView()
+    }
+
+    func updateNSView(_ nsView: WindowDragHandleView, context: Context) {}
+}
+
+private final class WindowDragHandleView: NSView {
+    override var mouseDownCanMoveWindow: Bool {
+        true
+    }
+
+    override func acceptsFirstMouse(for event: NSEvent?) -> Bool {
+        true
+    }
+
+    override func mouseDown(with event: NSEvent) {
+        guard let window else {
+            return
+        }
+        window.makeKeyAndOrderFront(nil)
+        window.performDrag(with: event)
     }
 }
 

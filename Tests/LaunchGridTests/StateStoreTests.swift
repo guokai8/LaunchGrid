@@ -42,8 +42,12 @@ final class StateStoreTests: XCTestCase {
         state.backgroundBlurStrength = 0
         state.hotCornerTriggerDelay = -1
         state.trackpadGestureSensitivity = 9
-        state.showDockIcon = false
         state.showMenuBarIcon = false
+        state.enableF4Shortcut = false
+        state.enableCommandOptionSpaceShortcut = false
+        state.enableTrackpadGesture = false
+        state.hotCornerEnabled = false
+        state.hotCornerCloseEnabled = false
         state.folders = [
             LaunchFolder(id: "folder:empty", name: "Empty", appIDs: []),
             LaunchFolder(id: "folder:dupes", name: "Dupes", appIDs: ["a", "a", "b"])
@@ -57,10 +61,23 @@ final class StateStoreTests: XCTestCase {
         XCTAssertEqual(state.backgroundBlurStrength, 0.30)
         XCTAssertEqual(state.hotCornerTriggerDelay, 0)
         XCTAssertEqual(state.trackpadGestureSensitivity, 0.70)
-        XCTAssertFalse(state.showDockIcon)
         XCTAssertTrue(state.showMenuBarIcon)
         XCTAssertEqual(state.folders.map(\.id), ["folder:dupes"])
         XCTAssertEqual(state.folders.first?.appIDs, ["a", "b"])
+    }
+
+    func testStateMigrationKeepsMenuBarHiddenWhenAnotherEntryPointExists() {
+        var state = LaunchGridState.empty
+        state.showMenuBarIcon = false
+        state.enableF4Shortcut = false
+        state.enableCommandOptionSpaceShortcut = true
+        state.enableTrackpadGesture = false
+        state.hotCornerEnabled = false
+        state.hotCornerCloseEnabled = false
+        state.interactionModelVersion = LaunchGridState.currentInteractionModelVersion
+
+        XCTAssertFalse(state.migrateForCurrentVersion())
+        XCTAssertFalse(state.showMenuBarIcon)
     }
 
     func testBackupManagerRoundTripsCurrentStateEnvelope() throws {

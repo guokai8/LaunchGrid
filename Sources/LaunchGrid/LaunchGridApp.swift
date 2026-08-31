@@ -9,6 +9,7 @@ enum LaunchGridMain {
     @MainActor
     static func main() {
         let application = NSApplication.shared
+        application.setActivationPolicy(.accessory)
         let delegate = LaunchGridApplicationDelegate()
         retainedAppDelegate = delegate
         application.delegate = delegate
@@ -93,60 +94,6 @@ final class LaunchGridApplicationDelegate: NSObject, NSApplicationDelegate {
         showLauncher()
     }
 
-    func applicationDockMenu(_ sender: NSApplication) -> NSMenu? {
-        let menu = NSMenu(title: "LaunchGrid")
-        menu.addItem(menuItem("Show LaunchGrid", action: #selector(toggleLauncherFromMenu(_:)), keyEquivalent: ""))
-        menu.addItem(menuItem("Settings...", action: #selector(showSettingsWindow(_:)), keyEquivalent: ""))
-        menu.addItem(menuItem("Refresh Apps", action: #selector(refreshAppsFromMenu(_:)), keyEquivalent: ""))
-
-        let folderItems = viewModel.visibleItems.compactMap { item -> (LaunchFolder, [AppInfo])? in
-            guard case .folder(let folder, let apps) = item else {
-                return nil
-            }
-            return (folder, apps)
-        }
-        let appItems = viewModel.visibleItems.compactMap { item -> AppInfo? in
-            guard case .app(let app) = item else {
-                return nil
-            }
-            return app
-        }
-
-        if !folderItems.isEmpty || !appItems.isEmpty {
-            menu.addItem(.separator())
-        }
-
-        for (folder, apps) in folderItems.prefix(8) {
-            let item = NSMenuItem(title: folder.name, action: #selector(openDockFolder(_:)), keyEquivalent: "")
-            item.target = self
-            item.representedObject = folder.id
-
-            let submenu = NSMenu(title: folder.name)
-            let openFolder = NSMenuItem(title: "Open Folder", action: #selector(openDockFolder(_:)), keyEquivalent: "")
-            openFolder.target = self
-            openFolder.representedObject = folder.id
-            submenu.addItem(openFolder)
-            if !apps.isEmpty {
-                submenu.addItem(.separator())
-                for app in apps.prefix(16) {
-                    submenu.addItem(dockAppMenuItem(app))
-                }
-            }
-            item.submenu = submenu
-            menu.addItem(item)
-        }
-
-        if !folderItems.isEmpty, !appItems.isEmpty {
-            menu.addItem(.separator())
-        }
-
-        for app in appItems.prefix(24) {
-            menu.addItem(dockAppMenuItem(app))
-        }
-
-        return menu
-    }
-
     func applicationWillTerminate(_ notification: Notification) {
         var options = NSApp.presentationOptions
         options.remove(.autoHideDock)
@@ -181,7 +128,7 @@ final class LaunchGridApplicationDelegate: NSObject, NSApplicationDelegate {
     @objc private func showSettingsWindow(_ sender: Any?) {
         protectTransientShow()
         NSApp.unhide(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         settingsController().show()
     }
 
@@ -193,22 +140,6 @@ final class LaunchGridApplicationDelegate: NSObject, NSApplicationDelegate {
 
     @objc private func clearSearchFromMenu(_ sender: Any?) {
         viewModel.searchText = ""
-    }
-
-    @objc private func openDockApp(_ sender: NSMenuItem) {
-        guard let id = sender.representedObject as? String,
-              let app = viewModel.apps.first(where: { $0.id == id }) else {
-            return
-        }
-        viewModel.launch(app)
-    }
-
-    @objc private func openDockFolder(_ sender: NSMenuItem) {
-        guard let id = sender.representedObject as? String else {
-            return
-        }
-        viewModel.openFolder(id)
-        showLauncher()
     }
 
     @objc private func toggleLauncherFromMenu(_ sender: Any?) {
@@ -291,15 +222,8 @@ final class LaunchGridApplicationDelegate: NSObject, NSApplicationDelegate {
         return item
     }
 
-    private func dockAppMenuItem(_ app: AppInfo) -> NSMenuItem {
-        let item = NSMenuItem(title: app.displayName, action: #selector(openDockApp(_:)), keyEquivalent: "")
-        item.target = self
-        item.representedObject = app.id
-        return item
-    }
-
     private func updateSystemIntegration() {
-        NSApp.setActivationPolicy(viewModel.showDockIcon ? .regular : .accessory)
+        NSApp.setActivationPolicy(.accessory)
 
         var options = NSApp.presentationOptions
         if viewModel.hideSystemDock {
@@ -381,7 +305,7 @@ final class LaunchGridApplicationDelegate: NSObject, NSApplicationDelegate {
         protectTransientShow()
         updateSystemIntegration()
         NSApp.unhide(nil)
-        NSApp.activate(ignoringOtherApps: true)
+        NSApp.activate()
         launcherWindowController.show(
             displayPolicy: viewModel.displayPolicy,
             pinnedDisplayID: viewModel.pinnedDisplayID,

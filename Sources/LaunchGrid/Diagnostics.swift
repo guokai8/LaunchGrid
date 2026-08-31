@@ -43,7 +43,6 @@ enum Diagnostics {
         print("Color scheme: \(state.colorSchemePreference.rawValue)")
         print("Hide names: \(state.hideNames)")
         print("Show hidden in search: \(state.showHiddenAppsInSearch)")
-        print("Show Dock icon: \(state.showDockIcon)")
         print("Show menu bar icon: \(state.showMenuBarIcon)")
         print("Hide system Dock: \(state.hideSystemDock)")
         print("Return first page: \(state.returnToFirstPageOnOpen)")
@@ -132,7 +131,6 @@ enum Diagnostics {
         testState.lastUsedDisplayID = 456
         testState.hideNames = true
         testState.showHiddenAppsInSearch = true
-        testState.showDockIcon = true
         testState.showMenuBarIcon = false
         testState.hideSystemDock = true
         testState.returnToFirstPageOnOpen = true
@@ -154,8 +152,12 @@ enum Diagnostics {
         store.save(original)
 
         var unreachableState = loaded
-        unreachableState.showDockIcon = false
         unreachableState.showMenuBarIcon = false
+        unreachableState.enableF4Shortcut = false
+        unreachableState.enableCommandOptionSpaceShortcut = false
+        unreachableState.enableTrackpadGesture = false
+        unreachableState.hotCornerEnabled = false
+        unreachableState.hotCornerCloseEnabled = false
         unreachableState.interactionModelVersion = LaunchGridState.currentInteractionModelVersion
         let didRepairEntryPoint = unreachableState.migrateForCurrentVersion()
 
@@ -168,7 +170,7 @@ enum Diagnostics {
             ("hotCorner", loaded.hotCornerEnabled && loaded.hotCorner == .bottomLeft && loaded.hotCornerCloseEnabled && loaded.hotCornerClose == .topRight && abs(loaded.hotCornerTriggerDelay - 0.48) < 0.001),
             ("displayPolicy", loaded.displayPolicy == .lastUsedScreen && loaded.pinnedDisplayID == 123 && loaded.lastUsedDisplayID == 456),
             ("visibility", loaded.hideNames && loaded.showHiddenAppsInSearch),
-            ("dock", loaded.showDockIcon && loaded.hideSystemDock),
+            ("dock", loaded.hideSystemDock),
             ("menuBar", !loaded.showMenuBarIcon),
             ("reopen", loaded.returnToFirstPageOnOpen),
             ("hotkeys", !loaded.enableF4Shortcut && !loaded.enableCommandOptionSpaceShortcut),
@@ -177,7 +179,7 @@ enum Diagnostics {
             ("customApps", loaded.customAppPaths == ["/tmp/LaunchGridTest.app"]),
             ("reorganize", loaded.sortMethod == .addedDate && loaded.sortDirection == .descending && loaded.folderPlacement == .afterApps && loaded.sortsFolderContents),
             ("autoRefreshIcons", !loaded.autoRefreshIcons),
-            ("entryPointRepair", didRepairEntryPoint && !unreachableState.showDockIcon && unreachableState.showMenuBarIcon)
+            ("entryPointRepair", didRepairEntryPoint && unreachableState.showMenuBarIcon)
         ]
 
         let failures = checks.filter { !$0.1 }.map(\.0)

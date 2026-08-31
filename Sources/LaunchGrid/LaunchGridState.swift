@@ -28,7 +28,6 @@ struct LaunchGridState: Codable {
     var interactionModelVersion: Int
     var hideNames: Bool
     var showHiddenAppsInSearch: Bool
-    var showDockIcon: Bool
     var showMenuBarIcon: Bool
     var hideSystemDock: Bool
     var returnToFirstPageOnOpen: Bool
@@ -44,7 +43,7 @@ struct LaunchGridState: Codable {
     var sortsFolderContents: Bool
     var autoRefreshIcons: Bool
 
-    static let currentInteractionModelVersion = 5
+    static let currentInteractionModelVersion = 6
 
     static let empty = LaunchGridState(
         hiddenIDs: [],
@@ -74,7 +73,6 @@ struct LaunchGridState: Codable {
         interactionModelVersion: LaunchGridState.currentInteractionModelVersion,
         hideNames: false,
         showHiddenAppsInSearch: false,
-        showDockIcon: false,
         showMenuBarIcon: true,
         hideSystemDock: false,
         returnToFirstPageOnOpen: false,
@@ -119,7 +117,6 @@ struct LaunchGridState: Codable {
         interactionModelVersion: Int,
         hideNames: Bool,
         showHiddenAppsInSearch: Bool,
-        showDockIcon: Bool,
         showMenuBarIcon: Bool,
         hideSystemDock: Bool,
         returnToFirstPageOnOpen: Bool,
@@ -162,7 +159,6 @@ struct LaunchGridState: Codable {
         self.interactionModelVersion = interactionModelVersion
         self.hideNames = hideNames
         self.showHiddenAppsInSearch = showHiddenAppsInSearch
-        self.showDockIcon = showDockIcon
         self.showMenuBarIcon = showMenuBarIcon
         self.hideSystemDock = hideSystemDock
         self.returnToFirstPageOnOpen = returnToFirstPageOnOpen
@@ -208,7 +204,6 @@ struct LaunchGridState: Codable {
         self.interactionModelVersion = try container.decodeIfPresent(Int.self, forKey: .interactionModelVersion) ?? 0
         self.hideNames = try container.decodeIfPresent(Bool.self, forKey: .hideNames) ?? false
         self.showHiddenAppsInSearch = try container.decodeIfPresent(Bool.self, forKey: .showHiddenAppsInSearch) ?? false
-        self.showDockIcon = try container.decodeIfPresent(Bool.self, forKey: .showDockIcon) ?? false
         self.showMenuBarIcon = try container.decodeIfPresent(Bool.self, forKey: .showMenuBarIcon) ?? true
         self.hideSystemDock = try container.decodeIfPresent(Bool.self, forKey: .hideSystemDock) ?? false
         self.returnToFirstPageOnOpen = try container.decodeIfPresent(Bool.self, forKey: .returnToFirstPageOnOpen) ?? false
@@ -287,7 +282,12 @@ struct LaunchGridState: Codable {
             didChange = true
         }
 
-        if !showDockIcon && !showMenuBarIcon {
+        if !showMenuBarIcon
+            && !enableF4Shortcut
+            && !enableCommandOptionSpaceShortcut
+            && !hotCornerEnabled
+            && !hotCornerCloseEnabled
+            && !enableTrackpadGesture {
             showMenuBarIcon = true
             didChange = true
         }

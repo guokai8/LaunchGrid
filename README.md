@@ -10,7 +10,7 @@ The app is written in Swift with AppKit and SwiftUI. The release bundle is built
 - Fast ranked search with fuzzy matching, acronym matching, semantic aliases, pinyin initials, bundle identifiers, categories, and paths.
 - Launchpad-style paged grid with horizontal swipe, mouse drag paging, side-button paging, keyboard navigation, and optional vertical scroll browsing.
 - Folder grouping with drag sorting, folder rename, ungroup, remove from folder, and automatic cleanup of empty or single-app folders.
-- Real settings window for layout, appearance, search, folders, gestures, hot corners, display policy, menu bar, Dock behavior, backups, and imports.
+- Real settings window for layout, appearance, search, folders, gestures, hot corners, display policy, menu bar behavior, backups, and imports.
 - Fast Hot Corner support with separate open and close corners, configurable delay down to instant, multi-display physical-corner filtering, and collision handling.
 - Multi-display placement policies: follows mouse, active screen, last used screen, pinned display, or main display.
 - Optional global shortcuts: `Option-Command-Space` and `F4`.
@@ -52,6 +52,28 @@ The generated app is:
 dist/LaunchGrid.app
 ```
 
+Build a GitHub release DMG:
+
+```bash
+scripts/build_dmg.sh
+```
+
+The generated release artifacts are:
+
+```text
+dist/LaunchGrid.dmg
+dist/LaunchGrid.dmg.sha256
+```
+
+Verify the DMG checksum:
+
+```bash
+cd dist
+shasum -a 256 -c LaunchGrid.dmg.sha256
+```
+
+GitHub Actions builds the same DMG on `workflow_dispatch` and on `v*` tags. A tag push also creates or updates the matching GitHub Release with the DMG and checksum attached.
+
 The bundle executable should report both architectures:
 
 ```bash
@@ -84,7 +106,7 @@ After building, open:
 open dist
 ```
 
-Move `LaunchGrid.app` to `/Applications` if you want it available like a normal app. Because the app is locally signed with an ad-hoc signature, macOS may ask for confirmation the first time it opens.
+Move `LaunchGrid.app` to `/Applications` if you want it installed as a normal menu bar app. Because the app is locally signed with an ad-hoc signature, macOS may ask for confirmation the first time it opens.
 
 ## Controls
 
@@ -93,6 +115,7 @@ Move `LaunchGrid.app` to `/Applications` if you want it available like a normal 
 - `Escape`: close LaunchGrid or clear active search.
 - `Enter`: launch the first visible search result.
 - Arrow keys: move selection or change pages.
+- Drag the top empty chrome area or the empty space beside the toolbar: move the LaunchGrid window.
 - Trackpad horizontal swipe: page between screens.
 - Mouse drag on empty space: page between screens.
 - Mouse side buttons: page backward or forward.
@@ -121,7 +144,7 @@ LaunchGrid stores settings locally and applies them live. The settings window in
 - Search: hidden app search behavior and ranked matching.
 - Apps: custom source folders, custom app paths, hidden apps, icon refresh, and app management.
 - Input: shortcuts, trackpad gesture sensitivity, hot corners, and uninstall safety behavior.
-- System: menu bar item, Dock icon, temporary Dock auto-hide, and display policy.
+- System: menu bar item, temporary Dock auto-hide, and display policy.
 - Backup and import: export/import LaunchGrid backups, native Launchpad layout import, and LaunchOS layout import when local data is available.
 
 ## Diagnostics
