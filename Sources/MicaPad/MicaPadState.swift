@@ -1,6 +1,6 @@
 import Foundation
 
-struct LaunchGridState: Codable {
+struct MicaPadState: Codable {
     var hiddenIDs: Set<String>
     var orderedIDs: [String]
     var lastLaunchDates: [String: Date]
@@ -45,7 +45,7 @@ struct LaunchGridState: Codable {
 
     static let currentInteractionModelVersion = 6
 
-    static let empty = LaunchGridState(
+    static let empty = MicaPadState(
         hiddenIDs: [],
         orderedIDs: [],
         lastLaunchDates: [:],
@@ -70,7 +70,7 @@ struct LaunchGridState: Codable {
         displayPolicy: .followsMouse,
         pinnedDisplayID: nil,
         lastUsedDisplayID: nil,
-        interactionModelVersion: LaunchGridState.currentInteractionModelVersion,
+        interactionModelVersion: MicaPadState.currentInteractionModelVersion,
         hideNames: false,
         showHiddenAppsInSearch: false,
         showMenuBarIcon: true,

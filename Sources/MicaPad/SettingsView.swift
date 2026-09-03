@@ -59,7 +59,7 @@ private enum SettingsTab: String, CaseIterable, Identifiable {
 }
 
 struct SettingsView: View {
-    @ObservedObject var viewModel: LaunchGridViewModel
+    @ObservedObject var viewModel: MicaPadViewModel
     @StateObject private var iconCache = SettingsIconCache()
     @State private var selectedTab: SettingsTab = .behavior
 
@@ -103,7 +103,7 @@ struct SettingsView: View {
                         .background(.regularMaterial, in: RoundedRectangle(cornerRadius: 9, style: .continuous))
 
                     VStack(alignment: .leading, spacing: 1) {
-                        Text("LaunchGrid")
+                        Text("MicaPad")
                             .font(.system(size: 14, weight: .semibold, design: .rounded))
                         Text("\(viewModel.apps.count) apps")
                             .font(.system(size: 11, weight: .medium))
@@ -257,7 +257,7 @@ struct SettingsView: View {
                     .frame(width: 190)
                 }
 
-                settingRow("Color Mode", subtitle: "Follow system appearance or lock LaunchGrid to light or dark.") {
+                settingRow("Color Mode", subtitle: "Follow system appearance or lock MicaPad to light or dark.") {
                     Picker(
                         "",
                         selection: Binding(
@@ -361,7 +361,7 @@ struct SettingsView: View {
                     .frame(width: 190)
                 }
 
-                settingRow("Display Policy", subtitle: "Pick which screen LaunchGrid opens on when multiple displays are attached.") {
+                settingRow("Display Policy", subtitle: "Pick which screen MicaPad opens on when multiple displays are attached.") {
                     Picker(
                         "",
                         selection: Binding(
@@ -403,7 +403,7 @@ struct SettingsView: View {
                     viewModel.setEnableF4Shortcut($0)
                 }
 
-                switchRow("Command-Option-Space shortcut", subtitle: "Open LaunchGrid from anywhere.", value: viewModel.enableCommandOptionSpaceShortcut) {
+                switchRow("Command-Option-Space shortcut", subtitle: "Open MicaPad from anywhere.", value: viewModel.enableCommandOptionSpaceShortcut) {
                     viewModel.setEnableCommandOptionSpaceShortcut($0)
                 }
 
@@ -429,7 +429,7 @@ struct SettingsView: View {
                     .disabled(!viewModel.enableTrackpadGesture)
                 }
 
-                switchRow("Open hot corner", subtitle: "Move the pointer into the open corner to show LaunchGrid.", value: viewModel.hotCornerEnabled) {
+                switchRow("Open hot corner", subtitle: "Move the pointer into the open corner to show MicaPad.", value: viewModel.hotCornerEnabled) {
                     viewModel.setHotCornerEnabled($0)
                 }
 
@@ -451,7 +451,7 @@ struct SettingsView: View {
                     .disabled(!viewModel.hotCornerEnabled)
                 }
 
-                switchRow("Close hot corner", subtitle: "Use a separate corner to hide LaunchGrid and settings.", value: viewModel.hotCornerCloseEnabled) {
+                switchRow("Close hot corner", subtitle: "Use a separate corner to hide MicaPad and settings.", value: viewModel.hotCornerCloseEnabled) {
                     viewModel.setHotCornerCloseEnabled($0)
                 }
 
@@ -789,11 +789,11 @@ struct SettingsView: View {
     private var systemTab: some View {
         Group {
             settingsSection("Menu & Dock", systemImage: "menubar.rectangle") {
-                switchRow("Show menu bar icon", subtitle: "Keep a LaunchGrid icon in the macOS menu bar for quick access.", value: viewModel.showMenuBarIcon) {
+                switchRow("Show menu bar icon", subtitle: "Keep a MicaPad icon in the macOS menu bar for quick access.", value: viewModel.showMenuBarIcon) {
                     viewModel.setShowMenuBarIcon($0)
                 }
 
-                switchRow("Hide system Dock while active", subtitle: "Temporarily auto-hide the macOS Dock while LaunchGrid is open.", value: viewModel.hideSystemDock) {
+                switchRow("Hide system Dock while active", subtitle: "Temporarily auto-hide the macOS Dock while MicaPad is open.", value: viewModel.hideSystemDock) {
                     viewModel.setHideSystemDock($0)
                 }
             }
@@ -830,7 +830,7 @@ struct SettingsView: View {
                         viewModel.openFullDiskAccessSettings()
                     }
                     actionButton("Reveal App", systemImage: "app.dashed") {
-                        viewModel.revealLaunchGridBundle()
+                        viewModel.revealMicaPadBundle()
                     }
                 }
             }

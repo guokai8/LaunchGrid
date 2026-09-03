@@ -4,7 +4,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 @MainActor
-final class LaunchGridViewModel: ObservableObject {
+final class MicaPadViewModel: ObservableObject {
     @Published var apps: [AppInfo] = []
     @Published var searchText = ""
     @Published var isRefreshing = false
@@ -49,7 +49,7 @@ final class LaunchGridViewModel: ObservableObject {
     @Published private(set) var autoRefreshIcons: Bool
 
     private let store = StateStore()
-    private var state: LaunchGridState
+    private var state: MicaPadState
     var systemIntegrationDidChange: (() -> Void)?
     var hotKeysDidChange: (() -> Void)?
     var gestureSettingsDidChange: (() -> Void)?
@@ -218,7 +218,7 @@ final class LaunchGridViewModel: ObservableObject {
         store.saveCachedApps(scannedApps)
         apps = applyState(to: scannedApps)
         if autoRefreshIcons {
-            NotificationCenter.default.post(name: .launchGridRefreshIcon, object: nil)
+            NotificationCenter.default.post(name: .micaPadRefreshIcon, object: nil)
         }
         removeMissingAppsFromFolders()
         clampCurrentPage()
@@ -443,7 +443,7 @@ final class LaunchGridViewModel: ObservableObject {
     }
 
     func refreshIcon(for app: AppInfo) {
-        NotificationCenter.default.post(name: .launchGridRefreshIcon, object: app.id)
+        NotificationCenter.default.post(name: .micaPadRefreshIcon, object: app.id)
         statusMessage = "Refreshed icon for \(app.displayName)"
     }
 
@@ -920,7 +920,7 @@ final class LaunchGridViewModel: ObservableObject {
         openSystemSettings(path: "Privacy_AllFiles")
     }
 
-    func revealLaunchGridBundle() {
+    func revealMicaPadBundle() {
         if let bundleURL = Bundle.main.bundleURL as URL? {
             NSWorkspace.shared.activateFileViewerSelecting([bundleURL])
         }
@@ -1048,9 +1048,9 @@ final class LaunchGridViewModel: ObservableObject {
 
     func exportBackup() {
         let panel = NSSavePanel()
-        panel.title = "Export LaunchGrid Backup"
-        panel.nameFieldStringValue = "LaunchGrid Backup.launchgrid"
-        if let backupType = UTType(filenameExtension: "launchgrid") {
+        panel.title = "Export MicaPad Backup"
+        panel.nameFieldStringValue = "MicaPad Backup.micapad"
+        if let backupType = UTType(filenameExtension: "micapad") {
             panel.allowedContentTypes = [backupType]
         }
 
@@ -1059,7 +1059,7 @@ final class LaunchGridViewModel: ObservableObject {
         }
 
         do {
-            try LaunchGridBackupManager().export(state: state, to: url)
+            try MicaPadBackupManager().export(state: state, to: url)
             statusMessage = "Backup exported"
         } catch {
             statusMessage = "Export failed: \(error.localizedDescription)"
@@ -1068,11 +1068,11 @@ final class LaunchGridViewModel: ObservableObject {
 
     func importBackup() {
         let panel = NSOpenPanel()
-        panel.title = "Import LaunchGrid Backup"
+        panel.title = "Import MicaPad Backup"
         panel.canChooseFiles = true
         panel.canChooseDirectories = false
         panel.allowsMultipleSelection = false
-        if let backupType = UTType(filenameExtension: "launchgrid") {
+        if let backupType = UTType(filenameExtension: "micapad") {
             panel.allowedContentTypes = [backupType, .json]
         }
 
@@ -1081,7 +1081,7 @@ final class LaunchGridViewModel: ObservableObject {
         }
 
         do {
-            var importedState = try LaunchGridBackupManager().importBackup(from: url)
+            var importedState = try MicaPadBackupManager().importBackup(from: url)
             _ = importedState.migrateForCurrentVersion()
             state = importedState
             publishSettings(from: importedState)
@@ -1219,7 +1219,7 @@ final class LaunchGridViewModel: ObservableObject {
         state.displayPolicy = displayPolicy
         state.pinnedDisplayID = pinnedDisplayID
         state.lastUsedDisplayID = lastUsedDisplayID
-        state.interactionModelVersion = LaunchGridState.currentInteractionModelVersion
+        state.interactionModelVersion = MicaPadState.currentInteractionModelVersion
         state.hideNames = hideNames
         state.showHiddenAppsInSearch = showHiddenAppsInSearch
         state.showMenuBarIcon = showMenuBarIcon
@@ -1253,14 +1253,14 @@ final class LaunchGridViewModel: ObservableObject {
 
         showMenuBarIcon = true
         state.showMenuBarIcon = true
-        statusMessage = "Menu bar icon kept on so LaunchGrid stays reachable"
+        statusMessage = "Menu bar icon kept on so MicaPad stays reachable"
     }
 
     private func clampCurrentPage() {
         currentPage = min(max(currentPage, 0), max(visiblePages.count - 1, 0))
     }
 
-    private func publishSettings(from state: LaunchGridState) {
+    private func publishSettings(from state: MicaPadState) {
         gridColumns = state.gridColumns
         gridRows = state.gridRows
         usesVerticalScroll = state.usesVerticalScroll

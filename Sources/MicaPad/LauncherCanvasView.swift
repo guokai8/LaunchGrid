@@ -3,7 +3,7 @@ import QuartzCore
 import SwiftUI
 
 struct LauncherCanvasView: NSViewRepresentable {
-    @ObservedObject var viewModel: LaunchGridViewModel
+    @ObservedObject var viewModel: MicaPadViewModel
     var onRename: (AppInfo) -> Void
     var onRenameFolder: (LaunchFolder) -> Void
     var onEscape: () -> Void
@@ -53,7 +53,7 @@ struct LauncherCanvasView: NSViewRepresentable {
                 viewModel.addApp(app, toFolder: folderID)
             },
             onOpenSettings: {
-                NotificationCenter.default.post(name: .launchGridShowSettings, object: nil)
+                NotificationCenter.default.post(name: .micaPadShowSettings, object: nil)
             },
             onRefresh: {
                 Task {
@@ -66,7 +66,7 @@ struct LauncherCanvasView: NSViewRepresentable {
             onImportBackup: { viewModel.importBackup() },
             onPageChanged: { page in viewModel.setPage(page) },
             onClose: {
-                NotificationCenter.default.post(name: .launchGridHideLauncher, object: nil)
+                NotificationCenter.default.post(name: .micaPadHideLauncher, object: nil)
             },
             onEscape: onEscape,
             onFocusSearch: onFocusSearch,
@@ -202,13 +202,13 @@ final class LauncherCanvasNSView: NSView {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(reduceMemoryFootprint),
-            name: .launchGridReduceMemoryFootprint,
+            name: .micaPadReduceMemoryFootprint,
             object: nil
         )
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(refreshIconNotification(_:)),
-            name: .launchGridRefreshIcon,
+            name: .micaPadRefreshIcon,
             object: nil
         )
     }
@@ -221,7 +221,7 @@ final class LauncherCanvasNSView: NSView {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(reduceMemoryFootprint),
-            name: .launchGridReduceMemoryFootprint,
+            name: .micaPadReduceMemoryFootprint,
             object: nil
         )
     }
@@ -1771,9 +1771,9 @@ final class LauncherCanvasNSView: NSView {
         menu.addItem(menuItem("Check for Updates", action: #selector(checkSelectedAppForUpdates(_:)), app: app))
         menu.addItem(.separator())
         if app.isHidden {
-            menu.addItem(menuItem("Show in LaunchGrid", action: #selector(showSelectedApp(_:)), app: app))
+            menu.addItem(menuItem("Show in MicaPad", action: #selector(showSelectedApp(_:)), app: app))
         } else {
-            menu.addItem(menuItem("Hide from LaunchGrid", action: #selector(hideSelectedApp(_:)), app: app))
+            menu.addItem(menuItem("Hide from MicaPad", action: #selector(hideSelectedApp(_:)), app: app))
         }
         menu.addItem(.separator())
         menu.addItem(menuItem("Move to Trash...", action: #selector(moveSelectedAppToTrash(_:)), app: app))

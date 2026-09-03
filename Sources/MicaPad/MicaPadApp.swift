@@ -2,15 +2,15 @@ import AppKit
 import SwiftUI
 
 @MainActor
-private var retainedAppDelegate: LaunchGridApplicationDelegate?
+private var retainedAppDelegate: MicaPadApplicationDelegate?
 
 @main
-enum LaunchGridMain {
+enum MicaPadMain {
     @MainActor
     static func main() {
         let application = NSApplication.shared
         application.setActivationPolicy(.accessory)
-        let delegate = LaunchGridApplicationDelegate()
+        let delegate = MicaPadApplicationDelegate()
         retainedAppDelegate = delegate
         application.delegate = delegate
         application.run()
@@ -18,8 +18,8 @@ enum LaunchGridMain {
 }
 
 @MainActor
-final class LaunchGridApplicationDelegate: NSObject, NSApplicationDelegate {
-    private let viewModel = LaunchGridViewModel()
+final class MicaPadApplicationDelegate: NSObject, NSApplicationDelegate {
+    private let viewModel = MicaPadViewModel()
     private lazy var launcherWindowController = LauncherWindowController(viewModel: viewModel)
     private var settingsWindowController: SettingsWindowController?
     private var statusItem: NSStatusItem?
@@ -162,13 +162,13 @@ final class LaunchGridApplicationDelegate: NSObject, NSApplicationDelegate {
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(showSettingsNotification(_:)),
-            name: .launchGridShowSettings,
+            name: .micaPadShowSettings,
             object: nil
         )
         NotificationCenter.default.addObserver(
             self,
             selector: #selector(hideLauncherNotification(_:)),
-            name: .launchGridHideLauncher,
+            name: .micaPadHideLauncher,
             object: nil
         )
     }
@@ -193,15 +193,15 @@ final class LaunchGridApplicationDelegate: NSObject, NSApplicationDelegate {
     private func installMainMenu() {
         let mainMenu = NSMenu()
         let appMenuItem = NSMenuItem()
-        let appMenu = NSMenu(title: "LaunchGrid")
+        let appMenu = NSMenu(title: "MicaPad")
 
-        appMenu.addItem(menuItem("Show LaunchGrid", action: #selector(toggleLauncherFromMenu(_:)), keyEquivalent: " "))
+        appMenu.addItem(menuItem("Show MicaPad", action: #selector(toggleLauncherFromMenu(_:)), keyEquivalent: " "))
         appMenu.addItem(menuItem("Settings...", action: #selector(showSettingsWindow(_:)), keyEquivalent: ","))
         appMenu.addItem(.separator())
         appMenu.addItem(menuItem("Refresh Apps", action: #selector(refreshAppsFromMenu(_:)), keyEquivalent: "r"))
         appMenu.addItem(menuItem("Clear Search", action: #selector(clearSearchFromMenu(_:)), keyEquivalent: "\u{1b}"))
         appMenu.addItem(.separator())
-        appMenu.addItem(menuItem("Hide LaunchGrid", action: #selector(hideLauncherFromMenu(_:)), keyEquivalent: "h"))
+        appMenu.addItem(menuItem("Hide MicaPad", action: #selector(hideLauncherFromMenu(_:)), keyEquivalent: "h"))
         appMenu.addItem(.separator())
         appMenu.addItem(quitMenuItem())
 
@@ -217,7 +217,7 @@ final class LaunchGridApplicationDelegate: NSObject, NSApplicationDelegate {
     }
 
     private func quitMenuItem() -> NSMenuItem {
-        let item = NSMenuItem(title: "Quit LaunchGrid", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let item = NSMenuItem(title: "Quit MicaPad", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         item.target = NSApp
         return item
     }
@@ -264,20 +264,20 @@ final class LaunchGridApplicationDelegate: NSObject, NSApplicationDelegate {
         if let button = item.button {
             let image = NSImage(
                 systemSymbolName: "square.grid.3x3.fill",
-                accessibilityDescription: "LaunchGrid"
+                accessibilityDescription: "MicaPad"
             )
             image?.isTemplate = true
             button.image = image
             button.imagePosition = .imageOnly
-            button.toolTip = "LaunchGrid"
+            button.toolTip = "MicaPad"
         }
 
         item.menu = makeStatusMenu()
     }
 
     private func makeStatusMenu() -> NSMenu {
-        let menu = NSMenu(title: "LaunchGrid")
-        menu.addItem(menuItem("Show LaunchGrid", action: #selector(showLauncherFromStatusMenu(_:)), keyEquivalent: ""))
+        let menu = NSMenu(title: "MicaPad")
+        menu.addItem(menuItem("Show MicaPad", action: #selector(showLauncherFromStatusMenu(_:)), keyEquivalent: ""))
         menu.addItem(menuItem("Settings...", action: #selector(showSettingsWindow(_:)), keyEquivalent: ""))
         menu.addItem(.separator())
         menu.addItem(menuItem("Refresh Apps", action: #selector(refreshAppsFromMenu(_:)), keyEquivalent: ""))
@@ -411,7 +411,7 @@ final class LauncherWindowController: NSWindowController, NSWindowDelegate {
         window?.isVisible == true
     }
 
-    init(viewModel: LaunchGridViewModel) {
+    init(viewModel: MicaPadViewModel) {
         let content = ContentView(viewModel: viewModel)
             .frame(minWidth: 920, idealWidth: 1040, maxWidth: 1180, minHeight: 620, idealHeight: 700, maxHeight: 780)
         let hostingView = NSHostingView(rootView: content)
@@ -426,8 +426,8 @@ final class LauncherWindowController: NSWindowController, NSWindowDelegate {
         hostingView.wantsLayer = true
         hostingView.layer?.backgroundColor = NSColor.clear.cgColor
         window.contentView = hostingView
-        window.title = "LaunchGrid"
-        window.identifier = NSUserInterfaceItemIdentifier("LaunchGridLauncherWindow")
+        window.title = "MicaPad"
+        window.identifier = NSUserInterfaceItemIdentifier("MicaPadLauncherWindow")
         window.minSize = minimumSize
         window.maxSize = maximumSize
         window.contentMinSize = minimumSize
@@ -488,7 +488,7 @@ final class LauncherWindowController: NSWindowController, NSWindowDelegate {
 
     func hide() {
         window?.orderOut(nil)
-        NotificationCenter.default.post(name: .launchGridReduceMemoryFootprint, object: nil)
+        NotificationCenter.default.post(name: .micaPadReduceMemoryFootprint, object: nil)
     }
 
     func applyDisplayMode(
@@ -599,7 +599,7 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         window?.isVisible == true
     }
 
-    init(viewModel: LaunchGridViewModel) {
+    init(viewModel: MicaPadViewModel) {
         let content = SettingsView(viewModel: viewModel)
             .frame(width: contentSize.width, height: contentSize.height)
         let hostingView = NSHostingView(rootView: content)
@@ -613,8 +613,8 @@ final class SettingsWindowController: NSWindowController, NSWindowDelegate {
         )
 
         window.contentView = hostingView
-        window.title = "LaunchGrid Settings"
-        window.identifier = NSUserInterfaceItemIdentifier("LaunchGridSettingsWindow")
+        window.title = "MicaPad Settings"
+        window.identifier = NSUserInterfaceItemIdentifier("MicaPadSettingsWindow")
         window.isReleasedWhenClosed = false
         window.isRestorable = false
         window.setFrameAutosaveName("")

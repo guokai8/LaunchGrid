@@ -1,6 +1,6 @@
-# LaunchGrid
+# MicaPad
 
-LaunchGrid is a clean-room personal macOS app launcher inspired by the interaction model of Launchpad and the public feature direction of LaunchOS. It is built for local personal use: fast app access, a polished translucent macOS surface, real settings, and no analytics or licensing layer.
+MicaPad is a clean-room personal macOS app launcher inspired by the interaction model of Launchpad and the public feature direction of LaunchOS. It is built for local personal use: fast app access, a polished translucent macOS surface, real settings, and no analytics or licensing layer.
 
 The app is written in Swift with AppKit and SwiftUI. The release bundle is built as a Universal macOS app for both Apple Silicon and Intel Macs.
 
@@ -36,7 +36,7 @@ swift build
 Run from source:
 
 ```bash
-swift run LaunchGrid
+swift run MicaPad
 ```
 
 Build the app bundle:
@@ -49,7 +49,7 @@ scripts/build_app.sh
 The generated app is:
 
 ```text
-dist/LaunchGrid.app
+dist/MicaPad.app
 ```
 
 Build a GitHub release DMG:
@@ -61,15 +61,15 @@ scripts/build_dmg.sh
 The generated release artifacts are:
 
 ```text
-dist/LaunchGrid.dmg
-dist/LaunchGrid.dmg.sha256
+dist/MicaPad.dmg
+dist/MicaPad.dmg.sha256
 ```
 
 Verify the DMG checksum:
 
 ```bash
 cd dist
-shasum -a 256 -c LaunchGrid.dmg.sha256
+shasum -a 256 -c MicaPad.dmg.sha256
 ```
 
 GitHub Actions builds the same DMG on `workflow_dispatch` and on `v*` tags. A tag push also creates or updates the matching GitHub Release with the DMG and checksum attached.
@@ -77,7 +77,7 @@ GitHub Actions builds the same DMG on `workflow_dispatch` and on `v*` tags. A ta
 The bundle executable should report both architectures:
 
 ```bash
-lipo -archs dist/LaunchGrid.app/Contents/MacOS/LaunchGrid
+lipo -archs dist/MicaPad.app/Contents/MacOS/MicaPad
 ```
 
 Expected output:
@@ -106,16 +106,16 @@ After building, open:
 open dist
 ```
 
-Move `LaunchGrid.app` to `/Applications` if you want it installed as a normal menu bar app. Because the app is locally signed with an ad-hoc signature, macOS may ask for confirmation the first time it opens.
+Move `MicaPad.app` to `/Applications` if you want it installed as a normal menu bar app. Because the app is locally signed with an ad-hoc signature, macOS may ask for confirmation the first time it opens.
 
 ## Controls
 
-- `Option-Command-Space`: show or toggle LaunchGrid when enabled.
-- `F4`: open LaunchGrid when enabled and available on the keyboard.
-- `Escape`: close LaunchGrid or clear active search.
+- `Option-Command-Space`: show or toggle MicaPad when enabled.
+- `F4`: open MicaPad when enabled and available on the keyboard.
+- `Escape`: close MicaPad or clear active search.
 - `Enter`: launch the first visible search result.
 - Arrow keys: move selection or change pages.
-- Drag the top empty chrome area or the empty space beside the toolbar: move the LaunchGrid window.
+- Drag the top empty chrome area or the empty space beside the toolbar: move the MicaPad window.
 - Trackpad horizontal swipe: page between screens.
 - Mouse drag on empty space: page between screens.
 - Mouse side buttons: page backward or forward.
@@ -137,7 +137,7 @@ The default delay is `0.04s`.
 
 ## Settings
 
-LaunchGrid stores settings locally and applies them live. The settings window includes:
+MicaPad stores settings locally and applies them live. The settings window includes:
 
 - Layout: grid rows, columns, paged mode, vertical scroll mode, sort method, folder placement, and return-to-first-page behavior.
 - Appearance: background material, tint opacity, blur strength, icon style preference, names, and color scheme preference.
@@ -145,7 +145,7 @@ LaunchGrid stores settings locally and applies them live. The settings window in
 - Apps: custom source folders, custom app paths, hidden apps, icon refresh, and app management.
 - Input: shortcuts, trackpad gesture sensitivity, hot corners, and uninstall safety behavior.
 - System: menu bar item, temporary Dock auto-hide, and display policy.
-- Backup and import: export/import LaunchGrid backups, native Launchpad layout import, and LaunchOS layout import when local data is available.
+- Backup and import: export/import MicaPad backups, native Launchpad layout import, and LaunchOS layout import when local data is available.
 
 ## Diagnostics
 
@@ -158,31 +158,31 @@ swift test
 Scan apps and print current settings:
 
 ```bash
-swift run LaunchGrid --scan-summary
+swift run MicaPad --scan-summary
 ```
 
 Verify search matching:
 
 ```bash
-swift run LaunchGrid --search-self-test
+swift run MicaPad --search-self-test
 ```
 
 Inspect ranked results for a query:
 
 ```bash
-swift run LaunchGrid --search-diagnostics safari
+swift run MicaPad --search-diagnostics safari
 ```
 
 Verify settings persistence:
 
 ```bash
-swift run LaunchGrid --settings-roundtrip
+swift run MicaPad --settings-roundtrip
 ```
 
 Import local LaunchOS layout data when available:
 
 ```bash
-swift run LaunchGrid --import-launchos-layout
+swift run MicaPad --import-launchos-layout
 ```
 
 ## Local Data
@@ -190,13 +190,13 @@ swift run LaunchGrid --import-launchos-layout
 State is stored at:
 
 ```text
-~/Library/Application Support/LaunchGrid/state.json
+~/Library/Application Support/MicaPad/state.json
 ```
 
-The app does not create root-owned folders and does not run installer scripts. Layout backups use the `.launchgrid` file extension.
+The app does not create root-owned folders and does not run installer scripts. Layout backups use the `.micapad` file extension.
 
 ## Design Notes
 
-LaunchGrid is a clean-room implementation. It can study public behavior, local user-owned configuration files, and visible UI patterns, but it does not copy closed-source code or proprietary assets.
+MicaPad is a clean-room implementation. It can study public behavior, local user-owned configuration files, and visible UI patterns, but it does not copy closed-source code or proprietary assets.
 
-The current app icon grid intentionally avoids permanent shadows and app backdrop outlines. App tiles render the native app icon directly; folders keep a minimal rounded container because they need a visible grouping surface. The generated LaunchGrid `.icns` also avoids painted drop shadows.
+The current app icon grid intentionally avoids permanent shadows and app backdrop outlines. App tiles render the native app icon directly; folders keep a minimal rounded container because they need a visible grouping surface. The generated MicaPad `.icns` also avoids painted drop shadows.

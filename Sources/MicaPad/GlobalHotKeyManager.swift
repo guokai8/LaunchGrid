@@ -59,7 +59,7 @@ final class GlobalHotKeyManager {
                 )
 
                 DispatchQueue.main.async {
-                    GlobalHotKeyManager.shared.toggleLaunchGrid()
+                    GlobalHotKeyManager.shared.toggleMicaPad()
                 }
 
                 return noErr
@@ -71,7 +71,7 @@ final class GlobalHotKeyManager {
         )
 
         guard status == noErr else {
-            NSLog("LaunchGrid failed to install hotkey handler: \(status)")
+            NSLog("MicaPad failed to install hotkey handler: \(status)")
             return
         }
 
@@ -106,11 +106,11 @@ final class GlobalHotKeyManager {
         if status == noErr {
             hotKeyRefs.append(hotKeyRef)
         } else {
-            NSLog("LaunchGrid failed to register hotkey \(id): \(status)")
+            NSLog("MicaPad failed to register hotkey \(id): \(status)")
         }
     }
 
-    func toggleLaunchGrid() {
+    func toggleMicaPad() {
         if let toggleHandler {
             toggleHandler()
             return

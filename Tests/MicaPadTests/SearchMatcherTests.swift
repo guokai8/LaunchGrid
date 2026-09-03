@@ -1,5 +1,5 @@
 import XCTest
-@testable import LaunchGrid
+@testable import MicaPad
 
 final class SearchMatcherTests: XCTestCase {
     func testRanksSemanticAcronymFuzzyAndPinyinMatches() {

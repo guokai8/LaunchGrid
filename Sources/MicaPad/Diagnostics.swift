@@ -32,7 +32,7 @@ enum Diagnostics {
             "- \(app.displayName) | \(app.bundleIdentifier ?? "no-bundle-id")"
         }
 
-        print("LaunchGrid scan summary")
+        print("MicaPad scan summary")
         print("Apps indexed: \(apps.count)")
         print("Grid: \(state.gridColumns)x\(state.gridRows)")
         print("Vertical scroll: \(state.usesVerticalScroll)")
@@ -91,7 +91,7 @@ enum Diagnostics {
             if state.gridRows < 5 {
                 state.gridRows = 5
             }
-            state.interactionModelVersion = LaunchGridState.currentInteractionModelVersion
+            state.interactionModelVersion = MicaPadState.currentInteractionModelVersion
             store.save(state)
 
             print("Imported LaunchOS layout")
@@ -139,13 +139,13 @@ enum Diagnostics {
         testState.enableTrackpadGesture = true
         testState.trackpadGestureSensitivity = 0.42
         testState.enableOptionUninstallMode = false
-        testState.customAppPaths = ["/tmp/LaunchGridTest.app"]
+        testState.customAppPaths = ["/tmp/MicaPadTest.app"]
         testState.sortMethod = .addedDate
         testState.sortDirection = .descending
         testState.folderPlacement = .afterApps
         testState.sortsFolderContents = true
         testState.autoRefreshIcons = false
-        testState.interactionModelVersion = LaunchGridState.currentInteractionModelVersion
+        testState.interactionModelVersion = MicaPadState.currentInteractionModelVersion
 
         store.save(testState)
         let loaded = store.load()
@@ -158,7 +158,7 @@ enum Diagnostics {
         unreachableState.enableTrackpadGesture = false
         unreachableState.hotCornerEnabled = false
         unreachableState.hotCornerCloseEnabled = false
-        unreachableState.interactionModelVersion = LaunchGridState.currentInteractionModelVersion
+        unreachableState.interactionModelVersion = MicaPadState.currentInteractionModelVersion
         let didRepairEntryPoint = unreachableState.migrateForCurrentVersion()
 
         let checks: [(String, Bool)] = [
@@ -176,7 +176,7 @@ enum Diagnostics {
             ("hotkeys", !loaded.enableF4Shortcut && !loaded.enableCommandOptionSpaceShortcut),
             ("gesture", loaded.enableTrackpadGesture && abs(loaded.trackpadGestureSensitivity - 0.42) < 0.001),
             ("uninstallMode", !loaded.enableOptionUninstallMode),
-            ("customApps", loaded.customAppPaths == ["/tmp/LaunchGridTest.app"]),
+            ("customApps", loaded.customAppPaths == ["/tmp/MicaPadTest.app"]),
             ("reorganize", loaded.sortMethod == .addedDate && loaded.sortDirection == .descending && loaded.folderPlacement == .afterApps && loaded.sortsFolderContents),
             ("autoRefreshIcons", !loaded.autoRefreshIcons),
             ("entryPointRepair", didRepairEntryPoint && unreachableState.showMenuBarIcon)
@@ -220,7 +220,7 @@ enum Diagnostics {
             }
             .prefix(12)
 
-        print("LaunchGrid search diagnostics")
+        print("MicaPad search diagnostics")
         print("Query: \(query)")
         for (app, score) in results {
             print(String(format: "%.1f | %@ | %@", score, app.displayName, app.bundleIdentifier ?? app.launchPath))

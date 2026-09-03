@@ -3,22 +3,22 @@
 import PackageDescription
 
 let package = Package(
-    name: "LaunchGrid",
+    name: "MicaPad",
     platforms: [
         .macOS(.v14)
     ],
     products: [
-        .executable(name: "LaunchGrid", targets: ["LaunchGrid"])
+        .executable(name: "MicaPad", targets: ["MicaPad"])
     ],
     targets: [
         .executableTarget(
-            name: "LaunchGrid",
-            path: "Sources/LaunchGrid"
+            name: "MicaPad",
+            path: "Sources/MicaPad"
         ),
         .testTarget(
-            name: "LaunchGridTests",
-            dependencies: ["LaunchGrid"],
-            path: "Tests/LaunchGridTests"
+            name: "MicaPadTests",
+            dependencies: ["MicaPad"],
+            path: "Tests/MicaPadTests"
         )
     ]
 )

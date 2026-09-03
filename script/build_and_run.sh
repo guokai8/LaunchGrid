@@ -2,8 +2,8 @@
 set -euo pipefail
 
 MODE="${1:-run}"
-APP_NAME="LaunchGrid"
-BUNDLE_ID="local.bioguo.LaunchGrid"
+APP_NAME="MicaPad"
+BUNDLE_ID="local.bioguo.MicaPad"
 
 ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 APP_BUNDLE="$ROOT_DIR/dist/$APP_NAME.app"

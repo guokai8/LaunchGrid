@@ -3,7 +3,7 @@ import SwiftUI
 import UniformTypeIdentifiers
 
 struct ContentView: View {
-    @ObservedObject var viewModel: LaunchGridViewModel
+    @ObservedObject var viewModel: MicaPadViewModel
     @State private var renameTarget: AppInfo?
     @State private var renameFolderTarget: LaunchFolder?
     @FocusState private var searchFocused: Bool
@@ -146,7 +146,7 @@ struct ContentView: View {
             }
 
             iconButton(systemName: "slider.horizontal.3", help: "Settings") {
-                NotificationCenter.default.post(name: .launchGridShowSettings, object: nil)
+                NotificationCenter.default.post(name: .micaPadShowSettings, object: nil)
             }
         }
         .padding(6)
@@ -284,7 +284,7 @@ struct ContentView: View {
         } else if !viewModel.searchText.isEmpty {
             viewModel.searchText = ""
         } else {
-            NotificationCenter.default.post(name: .launchGridHideLauncher, object: nil)
+            NotificationCenter.default.post(name: .micaPadHideLauncher, object: nil)
         }
     }
 

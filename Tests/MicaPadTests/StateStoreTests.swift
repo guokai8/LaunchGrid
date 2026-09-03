@@ -1,5 +1,5 @@
 import XCTest
-@testable import LaunchGrid
+@testable import MicaPad
 
 final class StateStoreTests: XCTestCase {
     func testStateStoreRoundTripsStateAndCachedAppsInInjectedDirectory() throws {
@@ -7,7 +7,7 @@ final class StateStoreTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: root) }
 
         let store = StateStore(supportURL: root)
-        var state = LaunchGridState.empty
+        var state = MicaPadState.empty
         state.gridColumns = 9
         state.gridRows = 6
         state.hotCornerEnabled = true
@@ -35,7 +35,7 @@ final class StateStoreTests: XCTestCase {
     }
 
     func testStateMigrationNormalizesCurrentConstraints() {
-        var state = LaunchGridState.empty
+        var state = MicaPadState.empty
         state.gridColumns = 99
         state.gridRows = 1
         state.backgroundTintOpacity = 2
@@ -67,14 +67,14 @@ final class StateStoreTests: XCTestCase {
     }
 
     func testStateMigrationKeepsMenuBarHiddenWhenAnotherEntryPointExists() {
-        var state = LaunchGridState.empty
+        var state = MicaPadState.empty
         state.showMenuBarIcon = false
         state.enableF4Shortcut = false
         state.enableCommandOptionSpaceShortcut = true
         state.enableTrackpadGesture = false
         state.hotCornerEnabled = false
         state.hotCornerCloseEnabled = false
-        state.interactionModelVersion = LaunchGridState.currentInteractionModelVersion
+        state.interactionModelVersion = MicaPadState.currentInteractionModelVersion
 
         XCTAssertFalse(state.migrateForCurrentVersion())
         XCTAssertFalse(state.showMenuBarIcon)
@@ -85,12 +85,12 @@ final class StateStoreTests: XCTestCase {
         defer { try? FileManager.default.removeItem(at: root) }
         try FileManager.default.createDirectory(at: root, withIntermediateDirectories: true)
 
-        var state = LaunchGridState.empty
+        var state = MicaPadState.empty
         state.customNames = ["local.test.App": "Renamed"]
         state.hotCornerTriggerDelay = 0.04
 
-        let backupURL = root.appendingPathComponent("layout.launchgrid")
-        let manager = LaunchGridBackupManager()
+        let backupURL = root.appendingPathComponent("layout.micapad")
+        let manager = MicaPadBackupManager()
         try manager.export(state: state, to: backupURL)
         let imported = try manager.importBackup(from: backupURL)
 
@@ -100,7 +100,7 @@ final class StateStoreTests: XCTestCase {
 
     private func temporaryDirectory() -> URL {
         FileManager.default.temporaryDirectory
-            .appendingPathComponent("LaunchGridTests-\(UUID().uuidString)", isDirectory: true)
+            .appendingPathComponent("MicaPadTests-\(UUID().uuidString)", isDirectory: true)
     }
 
     private func app(id: String, name: String) -> AppInfo {

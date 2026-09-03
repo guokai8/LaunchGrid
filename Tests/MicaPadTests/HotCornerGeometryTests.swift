@@ -1,6 +1,6 @@
 import AppKit
 import XCTest
-@testable import LaunchGrid
+@testable import MicaPad
 
 final class HotCornerGeometryTests: XCTestCase {
     func testDetectsPointerInsideConfiguredCornerThreshold() {
